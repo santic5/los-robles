@@ -1,0 +1,115 @@
+# --- Sistema / OS ---
+.DS_Store
+Thumbs.db
+
+# --- IDEs / editores ---
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/launch.json
+.idea/
+*.code-workspace
+
+# --- Node / pnpm / frontend ---
+node_modules/
+.pnpm-store/
+npm-debug.log*
+yarn-error.log*
+.pnp.*            # PnP (yarn) si apareciera
+# Builds
+dist/
+build/
+.cache/
+.temp/
+.tmp/
+coverage/
+.eslintcache
+.stylelintcache
+tsbuildinfo.tsbuildinfo
+*.tsbuildinfo
+
+# --- Lockfiles (¡se deben versionar!) ---
+# package-lock.json
+# pnpm-lock.yaml
+# yarn.lock
+
+# --- E2E: Playwright / Cypress ---
+# Playwright
+playwright-report/
+playwright/.cache/
+test-results/
+# Cypress
+cypress/screenshots/
+cypress/videos/
+cypress/downloads/
+
+# --- Backend .NET (elimina esta sección si no aplica) ---
+bin/
+obj/
+*.user
+*.suo
+*.svclog
+TestResults/
+.vs/
+
+# --- Python (si hubiera tooling suelto) ---
+__pycache__/
+*.pyc
+*.pyo
+*.pytest_cache/
+
+# --- Logs y temporales ---
+*.log
+logs/
+*.pid
+*.seed
+*.orig
+*.rej
+
+# --- Env / secretos (NO subir) ---
+.env
+.env.local
+.env.*.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.key
+*.pem
+
+# --- Docker: ignora SOLO lo local/volúmenes/overrides ---
+# Mantén Dockerfile y docker-compose*.yml
+docker/**/data/
+docker/**/logs/
+docker/**/tmp/
+docker/**/cache/
+docker/**/.cache/
+docker/**/.tmp/
+# Overrides locales que no deberían subirse
+docker-compose.override.yml
+docker-compose.local.yml
+docker/local-*.yml
+
+# Si montas volúmenes dentro del repo, ignóralos:
+volumes/
+data/
+db-data/
+oracle-data/
+**/pgdata/
+**/mysql-data/
+
+# --- Oracle XE: dumps y artefactos locales ---
+*.dmp
+*.dmp.gz
+*.log
+*.trc
+*.trm
+
+# --- Otros binarios grandes que no son código ---
+*.zip
+*.7z
+*.tar
+*.tar.gz
+
+# --- Mac/Linux swap ---
+*.swp
+*.swo
