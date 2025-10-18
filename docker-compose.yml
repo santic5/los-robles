@@ -1,0 +1,16 @@
+x-common-env: &common-env
+  ORACLE_DB_SERVICE: ${ORACLE_DB_SERVICE}
+  ORACLE_HOST: oracle
+  ORACLE_PORT: 1521
+  ORACLE_USER: ${ORACLE_APP_USER}
+  ORACLE_PASSWORD: ${ORACLE_APP_PASSWORD}
+  NODE_ENV: ${NODE_ENV}
+  BACKEND_LOG_LEVEL: ${BACKEND_LOG_LEVEL}
+
+networks:
+  app-net:
+
+volumes:
+  oracle-data:
+
+services: {}

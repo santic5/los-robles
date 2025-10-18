@@ -1,0 +1,83 @@
+# No 'version'
+x-common-env: &common-env
+  ORACLE_DB_SERVICE: ${ORACLE_DB_SERVICE}
+  ORACLE_HOST: oracle
+  ORACLE_PORT: 1521
+  ORACLE_USER: ${ORACLE_APP_USER}
+  ORACLE_PASSWORD: ${ORACLE_APP_PASSWORD}
+  NODE_ENV: ${NODE_ENV}
+  BACKEND_LOG_LEVEL: ${BACKEND_LOG_LEVEL}
+
+services:
+  oracle:
+    image: gvenzl/oracle-xe:18-slim
+    container_name: oracle-xe
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD}
+      APP_USER: ${ORACLE_APP_USER}
+      APP_USER_PASSWORD: ${ORACLE_APP_PASSWORD}
+    ports:
+      - "${ORACLE_PORT}:1521"
+      - "${ORACLE_EM_PORT}:5500"
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+    # Puedes comentar el healthcheck si molesta en el primer arranque
+    # healthcheck:
+    #   test: ["CMD-SHELL", "echo 'SELECT 1 FROM dual;' | sqlplus -s system/${ORACLE_PASSWORD}@localhost:1521/XEPDB1 || exit 1"]
+    #   interval: 20s
+    #   timeout: 10s
+    #   retries: 15
+    networks: [app-net]
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: dev
+    container_name: api-dev
+    depends_on:
+      - oracle
+    env_file: [.env]
+    environment:
+      <<: *common-env
+    command: ["npm","run","dev"]
+    volumes:
+      - ./backend:/workspace
+      - /workspace/node_modules
+    ports:
+      - "${BACKEND_PORT}:3000"
+    networks: [app-net]
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: dev
+    container_name: web-dev
+    env_file: [.env]
+    environment:
+      VITE_API_URL: http://localhost:${BACKEND_PORT}
+    command: ["npm","run","dev","--","--host","0.0.0.0"]
+    volumes:
+      # - ./frontend:/workspace
+      # - /workspace/node_modules
+      # Monta sólo código y configs (no node_modules)
+      - ./frontend/src:/workspace/src:rw
+      - ./frontend/public:/workspace/public:rw
+      - ./frontend/index.html:/workspace/index.html:rw
+      - ./frontend/vite.config.ts:/workspace/vite.config.ts:rw
+      - ./frontend/package.json:/workspace/package.json:rw
+      # (si usas Tailwind/PostCSS, monta también:)
+      - ./frontend/tailwind.config.js:/workspace/tailwind.config.js:rw
+      - ./frontend/postcss.config.js:/workspace/postcss.config.js:rw
+    ports:
+      - "${FRONTEND_PORT}:5173"
+    networks: [app-net]
+
+networks:
+  app-net:
+    external: false
+
+volumes:
+  oracle-data:
+    external: false

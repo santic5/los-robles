@@ -1,0 +1,24 @@
+services:
+  tests:
+    build:
+      context: ./test
+      dockerfile: Dockerfile
+    container_name: test-runner
+    #depends_on:
+    #  - frontend
+    #  - backend
+    environment:
+      E2E_BASE_URL: http://frontend:${FRONTEND_INTERNAL_PORT}
+      E2E_API_URL:  http://backend:${BACKEND_INTERNAL_PORT}
+      FRONTEND_INTERNAL_PORT: ${FRONTEND_INTERNAL_PORT}
+      BACKEND_INTERNAL_PORT:  ${BACKEND_INTERNAL_PORT}
+      NODE_ENV: test
+      ARTIFACTS_DIR: /artifacts
+      E2E_ADMIN_USER: ${E2E_ADMIN_USER}
+      E2E_ADMIN_PASS: ${E2E_ADMIN_PASS}
+      E2E_RESET_TOKEN: ${E2E_RESET_TOKEN}
+    volumes:
+      - ./:/workspace:rw
+      - ./test-artifacts:/artifacts:rw
+    working_dir: /test
+    command: ["/bin/bash", "-lc", "/test/run-all.sh"]

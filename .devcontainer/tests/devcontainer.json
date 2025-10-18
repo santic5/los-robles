@@ -1,0 +1,23 @@
+{
+  "name": "Los Robles - Tests",
+  "dockerComposeFile": [
+    "../../docker-compose.yml",
+    "../../docker-compose.tests.yml"
+  ],
+  "service": "tests",
+  "workspaceFolder": "/workspace",
+  "features": {},
+  "forwardPorts": [],
+  "postCreateCommand": "bash -lc 'if [ -d test/e2e ]; then cd test/e2e && if [ -f package-lock.json ]; then echo \"→ npm ci (con lock)\"; npm ci; else echo \"→ npm install (sin lock)\"; npm install; fi; fi; if [ -f test/csharp-verifier/Verifier.csproj ]; then echo \"→ dotnet restore\"; dotnet restore test/csharp-verifier/ || true; fi'",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-azuretools.vscode-docker",
+        "ms-playwright.playwright",
+        "ms-dotnettools.csharp",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode"
+      ]
+    }
+  }
+}

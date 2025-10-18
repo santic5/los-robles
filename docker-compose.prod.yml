@@ -1,0 +1,62 @@
+# No 'version'
+x-common-env: &common-env
+  ORACLE_DB_SERVICE: ${ORACLE_DB_SERVICE}
+  ORACLE_HOST: oracle
+  ORACLE_PORT: 1521
+  ORACLE_USER: ${ORACLE_APP_USER}
+  ORACLE_PASSWORD: ${ORACLE_APP_PASSWORD}
+  NODE_ENV: production
+  BACKEND_LOG_LEVEL: ${BACKEND_LOG_LEVEL}
+
+services:
+  oracle:
+    image: gvenzl/oracle-xe:18-slim
+    container_name: oracle-xe
+    restart: unless-stopped
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD}
+      APP_USER: ${ORACLE_APP_USER}
+      APP_USER_PASSWORD: ${ORACLE_APP_PASSWORD}
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+    networks: [app-net]
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: prod
+    container_name: api
+    restart: unless-stopped
+    env_file: [.env]
+    environment:
+      <<: *common-env
+    depends_on:
+      - oracle
+    expose:
+      - "3000"
+    networks: [app-net]
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: prod
+    container_name: web
+    restart: unless-stopped
+    env_file: [.env]
+    environment:
+      API_URL_INTERNAL: http://backend:3000
+    ports:
+      - "${FRONTEND_PROD_PORT}:80"
+    depends_on:
+      - backend
+    networks: [app-net]
+
+networks:
+  app-net:
+    external: false
+
+volumes:
+  oracle-data:
+    external: false
