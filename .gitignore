@@ -22,6 +22,7 @@ build/
 .cache/
 .temp/
 .tmp/
+.bin/
 coverage/
 .eslintcache
 .stylelintcache
